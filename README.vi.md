@@ -4,7 +4,7 @@
 
 # MotlySCL
 
-**Trình nghe nhạc SoundCloud thuần Native Rust siêu nhẹ cho Windows.**
+**Trình nghe nhạc SoundCloud thuần Native Rust siêu nhẹ cho Windows và Linux.**
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [Chính sách Bảo mật (`SECURITY.md`)](SECURITY.md) · [Lộ trình v2.0](#l%E1%BB%99-tr%C3%ACnh-ph%C3%A1t-tri%E1%BB%83n-t%E1%BB%9Bi-v20) · [Trang chủ](https://motlysuana.org) · [Tải bản phát hành mới nhất](https://github.com/motly-suana/MotlySCL/releases/latest) · [Mã nguồn Auth API](https://github.com/motly-suana/motly-auth-api)
 
@@ -64,7 +64,7 @@
 
 ## Tổng quan
 
-MotlySCL là ứng dụng nghe nhạc SoundCloud độc lập viết hoàn toàn bằng Native Rust (`winit` + `glutin` + `egui_glow`/`egui` OpenGL, `rodio`/`symphonia` và `rustls`). Ứng dụng loại bỏ hoàn toàn Electron, Chromium, WebView2 cũng như vòng lặp poll của `eframe` — giữ mức tiêu thụ RAM thấp, triệt tiêu quay vòng CPU khi ẩn xuống khay hệ thống và phát trực tiếp luồng nhạc chất lượng cao từ SoundCloud. *(Hiện phát hành cho Windows x64; bản Linux & macOS nằm trong [Lộ trình v1.8](#l%E1%BB%99-tr%C3%ACnh-ph%C3%A1t-tri%E1%BB%83n-t%E1%BB%9Bi-v20).)*
+MotlySCL là ứng dụng nghe nhạc SoundCloud độc lập viết hoàn toàn bằng Native Rust (`winit`, `glutin`, `egui_glow`/`egui`, `rodio`/`symphonia` và `rustls`), không dùng Electron, Chromium hay WebView2. Ứng dụng hỗ trợ Windows và Linux x86-64; macOS vẫn nằm trong lộ trình.
 
 - **Đăng nhập phân theo trình duyệt & Motly Auth API mã nguồn mở:** Hỗ trợ **Đăng nhập 1-click qua trình duyệt (Browser Allow)** qua máy chủ OAuth 2.1 + PKCE mã nguồn mở ([`motlysuana.org`](https://motlysuana.org) · [mã nguồn Go](https://github.com/motly-suana/motly-auth-api)), **tự động nhập cookie Firefox / Zen / LibreWolf**, dán thông minh từ Cookie header / cURL / JSON, hoặc nhập trực tiếp `oauth_token` kết nối thẳng tới `api-v2.soundcloud.com` qua TLS (`rustls`). Không telemetry, không thu thập mật khẩu.
 - **Chất lượng âm thanh & Hỗ trợ một phần Go+ (Không có Widevine/PlayReady CDM):** Phát đầy đủ nhạc SoundCloud thường (MP3, Ogg Opus thuần Rust, AAC, **AES-128-CBC `encrypted-hls`**) cùng các luồng **Go+ HQ không khóa DRM (`256kbps` / `160kbps AAC`)** khi tài khoản của bạn có Go+ và SoundCloud cấp luồng không CENC. Các bài Go+ của hãng đĩa lớn bị mã hóa **Widevine / PlayReady CENC DRM** không thể giải mã bằng app Rust thuần (do không nhúng nhân Chromium/WebView2 CDM), nên MotlySCL sẽ tự phát **bản nghe thử 30s chính chủ** kèm nhãn vàng **`PREVIEW 30S`** rõ ràng thay vì báo lỗi trắng.
@@ -148,7 +148,7 @@ Tham khảo các chuẩn tính năng từ [`ytm-rs`](https://github.com/grapedju
 - [ ] **Chế độ Mini Player & Tùy biến phím tắt toàn cục:** Thanh phát thu gọn nổi trên màn hình (`Ctrl+M`) và cài đặt lại tổ hợp phím tắt hệ thống.
 
 ### `v1.8` — Hỗ trợ đa nền tảng Linux & macOS
-- [ ] **Bản cài Linux chính thức (`AppImage`, `.deb`, `.rpm`):** Chạy thuần X11 / Wayland trên nền Rust `egui`/`winit`/`glutin`/`cpal` (không WebKitGTK), tích hợp phím media **MPRIS D-Bus** và System Tray (`StatusNotifierItem`).
+- [ ] **Tích hợp Linux:** Phím media MPRIS D-Bus và khay hệ thống `StatusNotifierItem`.
 - [ ] **Bản macOS (`.app` Universal):** Hỗ trợ thanh menu và phím media chuẩn `MPNowPlayingInfoCenter`.
 - [ ] **Thông báo cập nhật tùy chọn (Opt-in):** Kiểm tra phiên bản mới từ GitHub Releases ngay trong mục About khi người dùng bật.
 
@@ -180,6 +180,14 @@ Tham khảo các chuẩn tính năng từ [`ytm-rs`](https://github.com/grapedju
 ## Biên dịch từ mã nguồn
 
 MotlySCL sử dụng hoàn toàn các thư viện thuần Rust (`rustls-tls`, không phụ thuộc OpenSSL/native-tls), đính kèm `desktop/Cargo.lock` để đảm bảo tái lập bản dựng (`--locked`), hỗ trợ biên dịch trực tiếp trên Windows MSVC hoặc cross-compile từ Linux.
+
+### Linux (x86-64)
+
+Quy trình phát hành tạo các gói `.deb`, `.rpm` và AppImage. Cài gói phù hợp bằng trình quản lý gói, hoặc chạy AppImage sau khi cấp quyền bằng `chmod +x motly-scl-*.AppImage`. Máy cần môi trường X11 hoặc Wayland, OpenGL và thiết bị âm thanh tương thích ALSA.
+
+Để tự biên dịch, cài Rust, `pkg-config` và thư viện phát triển ALSA (`libasound2-dev` trên Debian/Ubuntu, `alsa-lib-devel` trên Fedora), rồi chạy `cd desktop && cargo test --locked && cargo build --release --locked`.
+
+Linux chưa hỗ trợ khay hệ thống hoặc điều khiển MPRIS; đóng cửa sổ sẽ thoát ứng dụng. Token được lưu không mã hóa trong tệp cấu hình chỉ người dùng hiện tại có quyền đọc. Hãy bảo vệ tài khoản và bản sao lưu.
 
 ### Biên dịch trực tiếp trên Windows (MSVC — Bản phát hành chính thức)
 

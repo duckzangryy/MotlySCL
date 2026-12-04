@@ -62,3 +62,36 @@ jobs:
             release-dist/LICENSE \
             --title "MotlySCL ${{ inputs.tag }}" \
             --generate-notes
+
+  linux:
+    name: Build & Publish Linux Packages
+    needs: release
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop -> target
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libasound2-dev pkg-config ruby ruby-dev rubygems rpm libfuse2 wget
+          sudo gem install --no-document fpm
+      - name: Build and test
+        working-directory: desktop
+        run: |
+          cargo test --locked
+          cargo build --release --locked
+      - name: Package
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O "$RUNNER_TEMP/linuxdeploy"
+          chmod +x "$RUNNER_TEMP/linuxdeploy"
+          LINUXDEPLOY="$RUNNER_TEMP/linuxdeploy" packaging/linux/build.sh
+          (cd dist && sha256sum *.deb *.rpm *.AppImage > SHA256SUMS-linux.txt)
+      - name: Upload Linux packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ inputs.tag }}" dist/*.deb dist/*.rpm dist/*.AppImage dist/SHA256SUMS-linux.txt

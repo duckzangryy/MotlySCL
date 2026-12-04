@@ -771,6 +771,7 @@ fn render_account_tab(
     time: f64,
 ) {
     let lang = config.language;
+    #[cfg(target_os = "windows")]
     let s = tr(lang);
 
     render_account_login_card(
@@ -793,6 +794,7 @@ fn render_account_tab(
         },
     );
 
+    #[cfg(target_os = "windows")]
     section_card(
         ui,
         s.tray_card_title,

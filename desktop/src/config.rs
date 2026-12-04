@@ -379,6 +379,18 @@ impl AppConfig {
             .map_err(|e| format!("Failed to serialize config: {e}"))?;
 
         let tmp = path.with_extension(format!("json.tmp.{}", std::process::id()));
+        #[cfg(unix)]
+        {
+            use std::io::Write;
+            use std::os::unix::fs::OpenOptionsExt;
+            let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600)
+                .open(&tmp).map_err(|e| format!("Failed to create temp config: {e}"))?;
+            if let Err(e) = file.write_all(&json) {
+                let _ = fs::remove_file(&tmp);
+                return Err(format!("Failed to write temp config: {e}"));
+            }
+        }
+        #[cfg(not(unix))]
         fs::write(&tmp, json).map_err(|e| format!("Failed to write temp config: {e}"))?;
         if let Err(err) = fs::rename(&tmp, path) {
             let _ = fs::remove_file(path);
@@ -455,6 +467,12 @@ mod tests {
             ..AppConfig::default()
         };
         cfg.save_to(&path).expect("save_to must succeed");
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o077, 0);
+        }
 
         let loaded = AppConfig::load_from(&path);
         assert_eq!(loaded.oauth_token.as_deref(), Some("2-test-token"));

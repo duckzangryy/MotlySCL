@@ -4,7 +4,7 @@
 
 # MotlySCL
 
-**Ultra-lightweight pure Native Rust SoundCloud desktop client for Windows.**
+**Ultra-lightweight pure Native Rust SoundCloud desktop client for Windows and Linux.**
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [Security Policy](SECURITY.md) · [Roadmap](#roadmap-to-v20) · [Website](https://motlysuana.org) · [Download Release](https://github.com/motly-suana/MotlySCL/releases/latest) · [Auth API Source](https://github.com/motly-suana/motly-auth-api)
 
@@ -64,7 +64,7 @@
 
 ## Overview
 
-MotlySCL is a standalone desktop SoundCloud player written entirely in native Rust using `winit`, `glutin`, `egui_glow`/`egui` (OpenGL), `rodio`/`symphonia`, and `rustls`. It contains no Electron runtime, no Chromium, no WebView2 process, and no `eframe` poll loop — delivering ultra-low memory overhead, zero UI redraw spin while minimized to the system tray, and direct high-bitrate streaming from SoundCloud. *(Currently shipped for Windows x64, with Linux & macOS targeted on the [Roadmap](#roadmap-to-v20).)*
+MotlySCL is a standalone desktop SoundCloud player written entirely in native Rust using `winit`, `glutin`, `egui_glow`/`egui` (OpenGL), `rodio`/`symphonia`, and `rustls`. It contains no Electron runtime, Chromium, WebView2 process, or `eframe` poll loop. Windows and Linux x86-64 builds are supported; macOS remains on the [roadmap](#roadmap-to-v20).
 
 - **Browser-Guided Authentication & Open-Source Auth API:** Supports **1-click Browser OAuth Allow sign-in** via Motly's open-source OAuth 2.1 + PKCE gateway ([`motlysuana.org`](https://motlysuana.org) · [Go source](https://github.com/motly-suana/motly-auth-api)), automatic **Firefox / Zen / LibreWolf cookie import**, smart Cookie/cURL/JSON token paste, or direct `oauth_token` entry talking straight to `api-v2.soundcloud.com` over TLS (`rustls`). Zero telemetry, zero analytics, and zero password collection.
 - **Audio Quality & Partial Go+ Support (No Widevine/PlayReady CDM):** Plays all standard SoundCloud streams (MP3, pure-Rust Ogg Opus, AAC, **AES-128-CBC `encrypted-hls`**) plus **non-DRM Go+ HQ (`256kbps` / `160kbps AAC`)** streams when your signed-in account has Go+ and SoundCloud provides non-CENC transcodings. Major-label Go+ tracks encrypted with **Widevine / PlayReady CENC DRM** cannot be decrypted by a pure native Rust client (no Chromium/WebView2 CDM), so MotlySCL cleanly plays SoundCloud's **official 30-second preview** with a clear amber **`PREVIEW 30S`** badge instead of failing.
@@ -148,7 +148,7 @@ Inspired by leading native desktop music players like [`ytm-rs`](https://github.
 - [ ] **Compact Mini Player & Remappable Hotkeys:** Always-on-top mini bar / hover corner pill (`Ctrl+M`) and customizable global shortcuts in Settings.
 
 ### `v1.8` — Linux & macOS Cross-Platform Releases
-- [ ] **Native Linux Builds (`AppImage`, `.deb`, `.rpm`):** X11 & Wayland support on the pure Rust `egui`/`winit`/`glutin`/`cpal` stack (zero WebKitGTK), **MPRIS D-Bus** media controls, and `StatusNotifierItem` tray integration.
+- [ ] **Linux desktop integration:** MPRIS D-Bus media controls and `StatusNotifierItem` tray integration.
 - [ ] **Native macOS Builds (`.app` Universal):** Menu bar tray controls and native `MPNowPlayingInfoCenter` hardware media key support.
 - [ ] **Opt-In Update Checker:** Non-intrusive release badge inside **About** checking GitHub Releases only when enabled.
 
@@ -192,6 +192,20 @@ cargo build --release --locked
 ```
 
 Output binary: `desktop/target/release/motly-scl.exe`
+
+### Linux (x86-64)
+
+The release workflow builds `.deb`, `.rpm` and AppImage packages. Install the matching package with your distribution's package manager, or run the AppImage after `chmod +x motly-scl-*.AppImage`. An X11 or Wayland desktop, OpenGL and an ALSA-compatible audio device are required.
+
+To build from source, install Rust, `pkg-config` and ALSA development headers (`libasound2-dev` on Debian/Ubuntu, `alsa-lib-devel` on Fedora), then run:
+
+```bash
+cd desktop
+cargo test --locked
+cargo build --release --locked
+```
+
+Linux does not yet support a system tray or MPRIS media controls; closing the window exits the app. Tokens are stored without encryption on Linux, in a configuration file restricted to the current user. Protect your account and backups accordingly.
 
 ### Cross-Compile Windows `.exe` from Linux
 

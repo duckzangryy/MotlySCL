@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MotlySCL
+Comment=SoundCloud desktop player
+Exec=motly-scl
+Icon=motly-scl
+Categories=AudioVideo;Audio;Player;
+Terminal=false

@@ -195,9 +195,13 @@ pub struct Strings {
     pub cache_sub: &'static str,
     pub clear_cache_btn: &'static str,
     pub cache_limit_title: &'static str,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     pub tray_card_title: &'static str,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     pub tray_card_sub: &'static str,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     pub close_to_tray_title: &'static str,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     pub close_to_tray_sub: &'static str,
     pub about_desc: &'static str,
     pub about_engine: &'static str,

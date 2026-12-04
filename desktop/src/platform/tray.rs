@@ -292,13 +292,11 @@ mod stub {
         pub fn init(
             _hwnd: Option<isize>,
             _action_tx: Sender<TrayAction>,
-            hidden: Arc<AtomicBool>,
+            _hidden: Arc<AtomicBool>,
             _repaint: Arc<dyn Fn() + Send + Sync>,
         ) -> Option<Self> {
-            Some(Self {
-                hidden,
-                quit_flag: Arc::new(AtomicBool::new(false)),
-            })
+            // ponytail: no Unix tray yet; return None until a real tray can restore the window.
+            None
         }
 
         pub fn attach_headless_tx(&self, _tx: Sender<BgAction>) {}
